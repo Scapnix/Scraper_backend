@@ -1,4 +1,4 @@
-# Core web framework (fast installation)
+# Core web framework (pre-compiled wheels only)
 Flask==3.0.0
 Flask-CORS==4.0.0
 Werkzeug==3.0.1
@@ -18,12 +18,10 @@ reportlab==4.0.7
 # Browser automation (pre-compiled)
 playwright==1.40.0
 
-# Document processing (pre-compiled wheels)
+# Document processing (pre-compiled wheels only)
 python-docx==1.1.0
 
-# Note: Heavy packages removed to avoid build issues:
-# - PyMuPDF (requires compilation)
-# - pdfplumber (heavy dependencies)
-# - Pillow (image processing - heavy)
-# - pytesseract (requires system dependencies)
-# - googletrans (unreliable package)
+# Force pre-compiled wheels and avoid compilation
+--only-binary=all
+--prefer-binary
+--no-build-isolation
