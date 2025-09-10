@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: scrapesummary-backend
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: |
+      pip install -r requirements.txt
+      playwright install chromium
+    startCommand: gunicorn wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: FLASK_ENV
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false  # Will be set manually in Render dashboard
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false  # Will be set manually in Render dashboard
+      - key: RENDER_API_KEY
+        value: 8661c9b8981f234c27dd1a5a9a87af63
