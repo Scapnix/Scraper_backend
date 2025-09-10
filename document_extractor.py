@@ -12,12 +12,41 @@ import requests
 from urllib.parse import urlparse
 from datetime import datetime
 
-# Document processing libraries
-import pdfplumber
-import fitz  # PyMuPDF
-from docx import Document
-import pytesseract
-from PIL import Image
+# Document processing libraries (with fallbacks)
+try:
+    import pdfplumber
+    PDFPLUMBER_AVAILABLE = True
+except ImportError:
+    PDFPLUMBER_AVAILABLE = False
+    logger.warning("pdfplumber not available - PDF text extraction will be limited")
+
+try:
+    import fitz  # PyMuPDF
+    PYMUPDF_AVAILABLE = True
+except ImportError:
+    PYMUPDF_AVAILABLE = False
+    logger.warning("PyMuPDF not available - PDF processing will be limited")
+
+try:
+    from docx import Document
+    DOCX_AVAILABLE = True
+except ImportError:
+    DOCX_AVAILABLE = False
+    logger.warning("python-docx not available - DOCX processing disabled")
+
+try:
+    import pytesseract
+    PYTESSERACT_AVAILABLE = True
+except ImportError:
+    PYTESSERACT_AVAILABLE = False
+    logger.warning("pytesseract not available - OCR disabled")
+
+try:
+    from PIL import Image
+    PIL_AVAILABLE = True
+except ImportError:
+    PIL_AVAILABLE = False
+    logger.warning("Pillow not available - image processing disabled")
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -291,20 +320,23 @@ class DocumentExtractor:
             }
     
     def _extract_pdf(self, file_path: Path) -> Dict[str, str]:
-        """Extract text from PDF using pdfplumber and PyMuPDF."""
+        """Extract text from PDF using available libraries."""
         text_content = ""
         
         try:
             # Try pdfplumber first (better for text-based PDFs)
-            with pdfplumber.open(file_path) as pdf:
-                for page_num, page in enumerate(pdf.pages, 1):
-                    page_text = page.extract_text()
-                    if page_text:
-                        text_content += f"\n--- Page {page_num} ---\n"
-                        text_content += page_text + "\n"
+            if PDFPLUMBER_AVAILABLE:
+                with pdfplumber.open(file_path) as pdf:
+                    for page_num, page in enumerate(pdf.pages, 1):
+                        page_text = page.extract_text()
+                        if page_text:
+                            text_content += f"\n--- Page {page_num} ---\n"
+                            text_content += page_text + "\n"
+            else:
+                logger.warning("pdfplumber not available, skipping PDF text extraction")
             
             # If no text extracted and OCR is enabled, try PyMuPDF with OCR
-            if not text_content.strip() and self.enable_ocr:
+            if not text_content.strip() and self.enable_ocr and PYMUPDF_AVAILABLE:
                 logger.info(f"No text found in PDF, attempting OCR: {file_path}")
                 text_content = self._extract_pdf_with_ocr(file_path)
             
@@ -347,6 +379,10 @@ class DocumentExtractor:
         """Extract text from PDF using OCR for scanned documents."""
         text_content = ""
         
+        if not PYMUPDF_AVAILABLE or not PIL_AVAILABLE or not PYTESSERACT_AVAILABLE:
+            logger.warning("OCR dependencies not available, skipping OCR extraction")
+            return ""
+        
         try:
             doc = fitz.open(file_path)
             for page_num in range(len(doc)):
@@ -374,6 +410,14 @@ class DocumentExtractor:
     
     def _extract_docx(self, file_path: Path) -> Dict[str, str]:
         """Extract text from DOCX file."""
+        if not DOCX_AVAILABLE:
+            return {
+                "filename": file_path.name,
+                "text": "",
+                "status": "error",
+                "error": "python-docx not available"
+            }
+        
         try:
             doc = Document(file_path)
             text_content = ""

@@ -1,38 +1,29 @@
-# Minimal requirements for web interface
-# Only includes web interface dependencies
-
-# Web framework
+# Core web framework (fast installation)
 Flask==3.0.0
 Flask-CORS==4.0.0
 Werkzeug==3.0.1
 gunicorn==21.2.0
 
-# API and translation
-google-generativeai==0.3.2
-googletrans==4.0.0rc1
-
-# Basic utilities
+# Basic utilities (no compilation required)
 requests==2.31.0
 beautifulsoup4==4.12.2
 python-dotenv==1.0.0
 
-# PDF generation (lightweight)
+# AI services (lightweight)
+google-generativeai==0.3.2
+
+# PDF generation (pre-compiled wheels)
 reportlab==4.0.7
 
-# Browser automation (required for web scraping)
+# Browser automation (pre-compiled)
 playwright==1.40.0
 
-# Document processing (required for document extraction)
-PyMuPDF==1.23.8
-pdfplumber==0.10.3
+# Document processing (pre-compiled wheels)
 python-docx==1.1.0
-Pillow==10.1.0
 
-# OCR (optional - may require system dependencies)
-pytesseract==0.3.10
-
-# Note: Other heavy dependencies removed for lightweight deployment:
-# - pandas (data processing - heavy)
-# - python-pptx (PowerPoint processing - heavy)
-# - openpyxl (Excel processing - heavy)
-# - lxml (XML processing - heavy)
+# Note: Heavy packages removed to avoid build issues:
+# - PyMuPDF (requires compilation)
+# - pdfplumber (heavy dependencies)
+# - Pillow (image processing - heavy)
+# - pytesseract (requires system dependencies)
+# - googletrans (unreliable package)
