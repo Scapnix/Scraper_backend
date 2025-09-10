@@ -1,0 +1,22 @@
+# Ultra-minimal requirements - only essential packages with pre-compiled wheels
+# This avoids any packages that might pull in greenlet or other compilation issues
+
+# Core web framework
+Flask==3.0.0
+Flask-CORS==4.0.0
+Werkzeug==3.0.1
+gunicorn==21.2.0
+
+# Basic utilities
+requests==2.31.0
+beautifulsoup4==4.12.2
+python-dotenv==1.0.0
+
+# AI services
+google-generativeai==0.3.2
+
+# PDF generation
+reportlab==4.0.7
+
+# Browser automation
+playwright==1.40.0
